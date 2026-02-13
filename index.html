@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>the knight who belonged to her majesty</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #0a0503;
+      font-family: 'Cormorant Garamond', 'Times New Roman', serif;
+      color: #eddcc9;
+      line-height: 1.9;
+      min-height: 100vh;
+      transition: background 0.5s ease;
+      overflow-x: hidden;
+    }
+
+    /* music toggle */
+    .music-toggle {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: rgba(30, 25, 20, 0.8);
+      border: 1px solid #b7a27b;
+      color: #b7a27b;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      cursor: pointer;
+      z-index: 1000;
+      backdrop-filter: blur(4px);
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    }
+
+    .music-toggle:hover {
+      background: rgba(50, 40, 30, 0.9);
+      border-color: #d4b48c;
+      transform: scale(1.1);
+      box-shadow: 0 0 20px rgba(180, 140, 100, 0.3);
+    }
+
+    .music-toggle.playing {
+      background: rgba(70, 50, 40, 0.9);
+      border-color: #d4b48c;
+      color: #d4b48c;
+      box-shadow: 0 0 20px rgba(200, 150, 100, 0.5);
+    }
+
+    /* reset button */
+    .reset-btn {
+      position: fixed;
+      bottom: 2rem;
+      left: 2rem;
+      background: rgba(30, 25, 20, 0.8);
+      border: 1px solid #5a4a3a;
+      color: #8f7f6a;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      cursor: pointer;
+      z-index: 1000;
+      backdrop-filter: blur(4px);
+      transition: all 0.3s ease;
+    }
+
+    .reset-btn:hover {
+      border-color: #b7a27b;
+      color: #b7a27b;
+      transform: rotate(180deg);
+    }
+
+    /* game container */
+    .game-container {
+      max-width: 800px;
+      width: 90%;
+      margin: 2rem auto;
+      padding: 2rem 0;
+      position: relative;
+    }
+
+    h1 {
+      font-size: clamp(2.8rem, 9vw, 4.5rem);
+      font-weight: 300;
+      text-align: center;
+      color: #b7a27b;
+      margin-bottom: 0.5rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .sub {
+      text-align: center;
+      font-size: 1.3rem;
+      color: #6a5e4f;
+      margin-bottom: 2rem;
+      font-style: italic;
+      border-bottom: 1px solid #3a332a;
+      padding-bottom: 1rem;
+    }
+
+    .counter {
+      text-align: center;
+      font-size: 1.3rem;
+      color: #b8a88e;
+      margin-bottom: 3rem;
+      font-style: italic;
+      border-bottom: 1px solid rgba(230, 200, 170, 0.15);
+      padding-bottom: 1rem;
+    }
+
+    .counter span {
+      color: #b7a27b;
+      font-size: 2rem;
+      font-weight: 350;
+      margin: 0 0.5rem;
+    }
+
+    /* grid of 20 interactions */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 1.2rem;
+      margin: 3rem 0;
+    }
+
+    .interaction-card {
+      background: rgba(20, 18, 16, 0.8);
+      border: 1px solid #3f382f;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      color: #b7a27b;
+      font-size: 0.9rem;
+      backdrop-filter: blur(2px);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    }
+
+    .interaction-card:hover {
+      border-color: #8f7557;
+      background: rgba(40, 32, 26, 0.9);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.8);
+    }
+
+    .interaction-card.completed {
+      border-color: #5d7a5d;
+      background: rgba(30, 40, 30, 0.5);
+      opacity: 0.9;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .interaction-card.completed::after {
+      content: "⚔️";
+      position: absolute;
+      top: 5px;
+      right: 8px;
+      color: #8fbc8f;
+      font-size: 1rem;
+      opacity: 0.8;
+    }
+
+    .interaction-card.completed:hover {
+      transform: none;
+      border-color: #5d7a5d;
+    }
+
+    .interaction-icon {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+      filter: drop-shadow(0 2px 4px black);
+    }
+
+    .interaction-title {
+      font-weight: 350;
+      letter-spacing: 0.02em;
+      font-size: 0.9rem;
+    }
+
+    /* message area */
+    .message-area {
+      background: rgba(15, 13, 10, 0.9);
+      border: 1px solid #4a3f35;
+      padding: 2rem;
+      margin: 2rem 0 3rem 0;
+      text-align: center;
+      font-size: 1.3rem;
+      min-height: 160px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      border-radius: 4px;
+      backdrop-filter: blur(4px);
+      transition: all 0.5s ease;
+      box-shadow: inset 0 0 20px rgba(0,0,0,0.6);
+    }
+
+    .message-text {
+      margin-bottom: 1rem;
+      color: #cbbaa7;
+      font-size: 1.4rem;
+    }
+
+    .sub-message {
+      font-size: 1rem;
+      color: #7f6e5a;
+      font-style: italic;
+    }
+
+    .progress-container {
+      width: 100%;
+      height: 4px;
+      background: #2a241e;
+      margin: 2rem 0;
+      border-radius: 2px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #6b5a48, #b7a27b);
+      width: 0%;
+      transition: width 0.4s ease;
+      border-radius: 2px;
+    }
+
+    /* proposal section */
+    .proposal-section {
+      text-align: center;
+      margin: 4rem 0 6rem 0;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: all 1s ease;
+      pointer-events: none;
+    }
+
+    .proposal-section.show {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: all;
+    }
+
+    .proposal-question {
+      font-size: 2.5rem;
+      margin-bottom: 2rem;
+      color: #e8d5b5;
+      font-weight: 300;
+      text-transform: uppercase;
+      letter-spacing: 0.2rem;
+    }
+
+    .button-wrapper {
+      display: flex;
+      gap: 2rem;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 2rem;
+      min-height: 120px;
+      position: relative;
+    }
+
+    .btn {
+      padding: 1rem 3rem;
+      font-size: 1.3rem;
+      font-family: inherit;
+      border: 1px solid rgba(230, 200, 170, 0.3);
+      background: transparent;
+      color: #ecd0b0;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      letter-spacing: 0.1rem;
+      min-width: 140px;
+      text-decoration: none;
+      display: inline-block;
+      text-transform: uppercase;
+    }
+
+    .btn-yes {
+      background: rgba(50, 35, 25, 0.5);
+      border-color: #a87e5c;
+    }
+
+    .btn-yes:hover {
+      background: rgba(90, 60, 40, 0.7);
+      border-color: #cfa776;
+      transform: scale(1.05);
+      box-shadow: 0 0 25px rgba(180, 130, 80, 0.3);
+    }
+
+    .btn-no {
+      border-color: #5a4a3a;
+      color: #6a5a48;
+      cursor: default;
+      transition: all 0.2s ease;
+    }
+
+    .blackmail {
+      margin-top: 2rem;
+      font-size: 1.1rem;
+      color: #6a5c4a;
+      min-height: 4rem;
+      opacity: 0;
+      transition: opacity 0.5s;
+    }
+
+    .blackmail.show {
+      opacity: 1;
+      color: #b08060;
+    }
+
+    /* manuscript (hidden until yes) */
+    .manuscript {
+      display: none;
+      max-width: 750px;
+      width: 90%;
+      margin: 0 auto;
+      padding: 3rem 0 8rem 0;
+    }
+
+    .manuscript.show {
+      display: block;
+      animation: fadeInBook 2.5s ease;
+    }
+
+    @keyframes fadeInBook {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* novel styling */
+    .manuscript {
+      font-family: 'Cormorant Garamond', serif;
+    }
+
+    .manuscript .chapter {
+      margin-bottom: 6rem;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 1.5s cubic-bezier(0.2, 0.9, 0.1, 1), transform 1.5s cubic-bezier(0.2, 0.9, 0.1, 1);
+    }
+
+    .manuscript .chapter.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .chapter-title {
+      font-size: 2.5rem;
+      color: #c9b394;
+      margin-bottom: 2rem;
+      font-weight: 300;
+      letter-spacing: 0.15rem;
+      border-bottom: 1px solid #4d4237;
+      padding-bottom: 1rem;
+      text-transform: uppercase;
+    }
+
+    .chapter-title small {
+      font-size: 1.3rem;
+      color: #7a6b58;
+      display: block;
+      margin-top: 0.6rem;
+      letter-spacing: 0.3rem;
+    }
+
+    .queen-praise {
+      font-size: 1.5rem;
+      text-align: center;
+      color: #d4b48c;
+      margin: 2.5rem 0;
+      font-style: italic;
+      border-top: 1px solid #5d5040;
+      border-bottom: 1px solid #5d5040;
+      padding: 1.5rem;
+      line-height: 2;
+    }
+
+    p {
+      margin-bottom: 2.2rem;
+      font-size: 1.3rem;
+      color: #ddcfbc;
+      text-indent: 2.5em;
+    }
+
+    p.no-indent {
+      text-indent: 0;
+    }
+
+    .signature-block {
+      margin: 6rem 0 4rem 0;
+      text-align: center;
+      font-size: 1.6rem;
+      border-top: 1px solid #4d4237;
+      padding-top: 3rem;
+    }
+
+    .signature {
+      font-size: 2.5rem;
+      color: #cbad85;
+      font-style: normal;
+      letter-spacing: 0.2rem;
+    }
+
+    .knight-quote {
+      font-style: italic;
+      color: #a99279;
+      border-left: 3px solid #5d5040;
+      padding-left: 2.5rem;
+      margin: 3rem 0;
+      font-size: 1.4rem;
+    }
+
+    .own-line {
+      font-size: 1.5rem;
+      text-align: center;
+      color: #c1a27a;
+      margin: 3rem 0;
+      letter-spacing: 0.1rem;
+    }
+
+    @media (max-width: 550px) {
+      .grid { grid-template-columns: repeat(2, 1fr); gap: 0.8rem; }
+      .interaction-card { font-size: 0.8rem; }
+      .interaction-icon { font-size: 1.8rem; }
+      p { font-size: 1.2rem; }
+      .chapter-title { font-size: 2rem; }
+      .music-toggle, .reset-btn { bottom: 1rem; width: 40px; height: 40px; font-size: 1.2rem; }
+      .reset-btn { left: 1rem; }
+    }
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- MUSIC TOGGLE - expects meditation-thais.mp3 in same folder -->
+  <div class="music-toggle" id="musicToggle">🔇</div>
+  <audio id="backgroundMusic" loop preload="none" style="display: none;">
+    <source src="meditation-thais.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- RESET BUTTON -->
+  <div class="reset-btn" id="resetBtn" title="start over">↻</div>
+
+  <!-- GATE OF 20 MOMENTS -->
+  <div class="game-container" id="gameContainer">
+    <h1>⚔️ SHE OWNS ME ⚔️</h1>
+    <div class="sub">the knight who belongs to her majesty</div>
+    <div class="counter"><span id="completedCount">0</span> / 20 vows</div>
+    
+    <div class="progress-container">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    
+    <div class="grid" id="interactionGrid"></div>
+    
+    <div class="message-area" id="messageArea">
+      <div class="message-text" id="messageText">gather the fragments of a knight's vow</div>
+      <div class="sub-message" id="subMessage">each moment brings you closer to his confession</div>
+    </div>
+    
+    <!-- PROPOSAL -->
+    <div class="proposal-section" id="proposalSection">
+      <div class="proposal-question" id="proposalQuestion">mehul.</div>
+      
+      <div class="button-wrapper" id="buttonWrapper">
+        <button class="btn btn-yes" id="yesBtn">YES</button>
+        <button class="btn btn-no" id="noBtn">NO</button>
+      </div>
+      
+      <div class="blackmail" id="blackmailMsg"></div>
+    </div>
+  </div>
+
+  <!-- THE COMPLETE NOVEL -->
+  <div class="manuscript" id="manuscript">
+    <!-- PROLOGUE -->
+    <div class="chapter" id="prologue">
+      <div class="chapter-title">the blade sworn<small>the knight before her</small></div>
+      <p class="no-indent">They used to say the kingdom feared him. Not because he was cruel. But because he did not bend. He walked through life with iron in his spine and silence in his mouth. He did not chase affection. He did not beg for warmth. He did not kneel. His name was Sahil. And before her, his heart was a fortress with no gates. No army had ever breached its walls. No whisper of love had ever made him glance back. He was complete in his solitude — or so he believed.</p>
+      <p>But fortresses are not built to keep people out. They are built because somewhere, deep inside, you already know you are afraid of being seen. And she — Mehul — would become the one who saw him not despite the walls, but through them. She would not batter down the gates. She would simply stand on the other side, and he would open them himself.</p>
+      <p>Because that is what you do when you meet the one who owns you. You surrender. Not in weakness. In recognition. He often thinks about the man he was before her — the cold mornings, the empty rooms, the conversations that meant nothing. That man was not unhappy. He was simply asleep. And then she arrived, and everything in him that had been dormant began to stir. Not violently. Like the first light of dawn — inevitable and soft and impossible to stop.</p>
+      <p>He did not know that a person could change the gravitational pull of your world simply by existing in it. But she did. From the first moment, something in him recognized her. Not as a stranger. As a destination. As the place he had been walking toward his entire life without knowing it.</p>
+    </div>
+
+    <!-- PART I: Her Majesty Arrives -->
+    <div class="chapter" id="arrival">
+      <div class="chapter-title">her majesty arrives<small>the queen who needs no introduction</small></div>
+      <p>Then Her Majesty arrived. Mehul did not storm his walls. She didn't need to. She simply stood there — unafraid of his silence, unmoved by his distance — and looked at him as if she already understood the storms inside him. That was the first wound. Because no one had ever seen him like that. No one had ever looked past the iron spine and seen the man who bled. But she did. And she did not flinch.</p>
+      
+      <div class="queen-praise">
+        👑 She is not just a woman. She is a presence. A force. A queen who walks into rooms and changes the atmosphere without trying. Her majesty is not worn — it is embodied. She does not demand attention; she commands it through the sheer weight of who she is.
+      </div>
+      
+      <p>She carried herself like royalty. Not the loud kind. Not the desperate kind. The dangerous kind. The kind who doesn't demand loyalty — but expects it. Her voice could cut. Her pride could burn. Her temper could spark like flint against steel. And yet, beneath that crown lived something fragile. A heart that felt everything twice. A mind that overthought at night. A Queen who acted untouchable — yet secretly wanted someone strong enough to stay.</p>
+      
+      <p>Do you understand how rare she is? There are people who spend their entire lives trying to be interesting. Mehul simply is. She doesn't perform confidence — she breathes it. She doesn't chase attention — she commands it. And yet, in her quiet moments, she doubts herself. She wonders if she's enough. She questions if anyone truly sees her. And that contradiction — the queen who rules the world but questions her own throne — that is what makes her utterly unforgettable.</p>
+      
+      <p>He saw it. The way she held herself too tightly. The way her eyes flickered when someone dismissed her. The way she pretended not to care — but cared so deeply it kept her awake. And something in him shifted. Not like an earthquake. Like a key turning in a lock he didn't know existed. He saw her strength and her vulnerability, her fire and her fragility, and he thought: this is what majesty looks like. Not perfection. Realness.</p>
+      
+      <p>And he stayed. Not because she asked him to. Because he could not imagine walking away. Walking away would be like cutting off his own hands and pretending he didn't need them. She had become, in the span of moments, essential. Not as an idea. As a presence. As the only warmth in a world that had always been cold.</p>
+      
+      <p>In the weeks that followed, he found himself watching for her. Not obsessively — but like a man watches the horizon, knowing the sun will rise there. Her presence became the coordinates by which he navigated. And she didn't even know it. She moved through her world, ruling, raging, laughing, breaking — and he absorbed all of it, let it fill the hollow spaces inside him.</p>
+    </div>
+
+    <!-- PART II: The Slow Binding -->
+    <div class="chapter" id="wrapping">
+      <div class="chapter-title">the slow binding<small>how she came to own him</small></div>
+      <p>Love did not hit him like lightning. It wrapped around his ribs slowly. It made him restless when she was quiet. It made him sharper when someone disrespected her. It made him softer when she doubted herself. He began to realize that her moods were his weather. Her silence became his storm. Her laughter, his sun.</p>
+      
+      <div class="queen-praise">
+        🌹 She is the kind of woman poets try to capture and fail. The kind whose name becomes a prayer. The kind who makes you believe in something greater than yourself — because she is greater than yourself. She is not just a woman; she is a revelation.
+      </div>
+      
+      <p>He hated how much power she had over him. And he loved it. Because for the first time in his life, surrender did not feel like weakness. It felt like purpose. Like he had been wandering blind and suddenly found the one thing worth guarding. She did not ask for his devotion. She simply existed, and devotion bloomed in him like a wound that healed into a vow.</p>
+      
+      <p>He started noticing the small things. The way she bit her lip when thinking. The way she said his name — not loudly, but like it mattered. The way she looked at him sometimes, as if she was checking if he was still there, still real, still hers. And he was. He always would be. She owned him now — not through chains, but through the quiet invasion of his every thought.</p>
+      
+      <p>There are women who are beautiful. There are women who are intelligent. There are women who are strong. But Mehul is all of these things wrapped in a fire that doesn't consume — it illuminates. She makes everyone around her want to be better, simply by existing as she is. That is not charm. That is not charisma. That is majesty. That is the mark of someone truly extraordinary.</p>
+      
+      <p>There were nights he lay awake, not from insomnia, but from the overwhelming awareness that she existed somewhere in the same world as him. That she was breathing, dreaming, living. And somehow that knowledge was enough to make him feel less alone. She had not promised him forever. She had not promised him anything. But she had looked at him once in a way that made him believe he was worth seeing. And that was enough to bind him for life.</p>
+      
+      <p>He began to keep a mental journal of her — not of events, but of her essence. The way her voice changed when she was tired. The way she bit her lip when thinking. The way she laughed at things no one else found funny, as if she carried a secret joy that only she understood. He held these things close because he was terrified of forgetting. Because even the smallest detail of her felt like scripture.</p>
+    </div>
+
+    <!-- PART III: The Way of the Knight -->
+    <div class="chapter" id="watching">
+      <div class="chapter-title">the way of the knight<small>he watches, he guards, he belongs</small></div>
+      <p>He began to watch her differently. The way she pretended not to need reassurance — yet melted when she received it. The way she acted like a Baddie in front of the world — yet became Bubu in moments no one else saw. The way she wore her crown like it was natural — like she was born to rule. He saw the Queen and the woman, and he loved both without condition.</p>
+      
+      <div class="queen-praise">
+        💫 She is the contradiction that makes sense. Fierce and fragile. Proud and vulnerable. Untouchable and desperately human. She is not one thing — she is everything, often at the same time. And that is what makes her mesmerizing.
+      </div>
+      
+      <p>And something inside him made a decision. Not a temporary one. A binding one. "I will be hers." Not casually. Not half-hearted. Not until it's inconvenient. Completely. He would not love her gently like a passing breeze. He would love her like a vow carved into stone. He would guard her name in rooms she never enters. He would defend her honor without being told. He would stand between her and anything that tried to shake her peace.</p>
+      
+      <p>But more than that — he would let her own him. Not as a possession. As a choice. Every morning he would wake and choose to belong to her. Every night he would sleep knowing his last thought was hers. This is what knights do when they find their Queen: they lay down their freedom at her feet and call it home.</p>
+      
+      <p>She has a mind that could cut diamonds and a heart that feels paper cuts. She is the woman who will fight you in an argument and then worry all night that she was too harsh. She is the woman who acts like she doesn't care — and cares so deeply it keeps her awake. This is her magic: she makes you want to protect her, even as she proves she can protect herself. She makes you want to be worthy of her, even when she already believes you are.</p>
+      
+      <p>He began to write about her — not letters to send, but letters to exist. Words that would never leave his private pages. Descriptions of the way light fell on her face, the way her anger burned clean, the way her vulnerability made him want to build walls around her so she could finally feel safe enough to be soft. He wrote because some loves are too large to carry silently.</p>
+    </div>
+
+    <!-- PART IV: Where Knights Bleed -->
+    <div class="chapter" id="bleeding">
+      <div class="chapter-title">where knights bleed<small>the dark core</small></div>
+      <p>But the truth is — knights who love this deeply bleed quietly. He feared failing her. Feared the day his flaws might make her question his devotion. Feared the possibility of losing the very woman who had become his reason to grow. Because loving a Queen means you must rise to her level. And he was still climbing. His hands were raw from the ascent. His heart was raw from the wanting.</p>
+      
+      <div class="queen-praise">
+        ⚡ She has survived things that would break others. She has carried weight that would crush anyone else. And still she stands — not hardened, but resilient. Not bitter, but wise. That is not luck. That is strength. That is the mark of a woman who has walked through fire and emerged as gold.
+      </div>
+      
+      <p>He feared that one day she would wake up and see him clearly — all his edges, all his wounds, all the ways he was still becoming — and decide he was not enough. That fear lived in him like a second heartbeat. But he did not let it make him weak. He let it make him disciplined. He would become the man she deserved, even if it meant breaking himself open and rebuilding from the marrow.</p>
+      
+      <p>But understand this: his love was not fragile. It was disciplined. It did not crumble under the weight of her silence or his own doubts. It stood. It waited. It endured. Because loving her was not a feeling — it was a function of his soul. Without it, he would cease to be himself.</p>
+      
+      <p>She doesn't know how incredible she is. That's the thing about truly remarkable people — they rarely see it themselves. She thinks her strength is normal. She thinks her resilience is just survival. She doesn't realize that she is the kind of woman legends are written about. The kind who makes grown men weep and warriors kneel. The kind who could rule the world and still worry if she's good enough. And he wants to be the one who reminds her, every single day, that she is not just good enough — she is extraordinary.</p>
+      
+      <p>There were moments he wanted to tell her everything — the depth of his fear, the height of his devotion, the way she had become his religion. But the words always felt too small. How do you tell someone they've become the reason your heart beats? How do you explain that you would trade a thousand peaceful years for one more day of being hers? He couldn't. So he showed her instead — in the way he stayed, in the way he listened, in the way he never let go.</p>
+    </div>
+
+    <!-- PART V: Relentless -->
+    <div class="chapter" id="discipline">
+      <div class="chapter-title">relentless<small>the discipline of belonging</small></div>
+      <p>He would choose her when she was angry. Choose her when she misunderstood him. Choose her when pride tempted him to walk away. He would choose her when she doubted him. Choose her when she doubted herself. Because loyalty is not loud. It is relentless. It is showing up, again and again, until the showing up becomes breathing.</p>
+      
+      <div class="queen-praise">
+        🔥 She is fire wrapped in silk. She is the storm and the calm after. She is the reason men believe in something worth fighting for. She is, quite simply, the most remarkable woman he has ever known — and he has known enough to recognize a once-in-a-lifetime soul.
+      </div>
+      
+      <p>If she fell, he would kneel beside her — not to control, not to overpower — but to remind her who she is. Her Majesty. The one who owns him. The one for whom he would fight the world and then build her a throne from its ashes.</p>
+      
+      <p>And if the world ever tried to take her softness, he would become steel. If doubt ever crept into her mind at night, he would be the voice that steadied it. If she ever questioned her worth, he would look at her like she was the only throne that mattered. Because to him, she was. Not because she demanded it. Because she had become the center around which his entire existence revolved.</p>
+      
+      <p class="own-line">⚔️ She owns me. Not in chains. In choice. ⚔️</p>
+      
+      <p>He remembers a night when she was sad — really sad, the kind that doesn't have a reason — and he didn't try to fix it. He just sat with her, let her feel it, let her know she wasn't alone in the feeling. And in that silence, something passed between them. An understanding. That this was real. That this was forever. That he would sit with her in every darkness, every joy, every ordinary moment, until his bones turned to dust.</p>
+      
+      <p>He has watched her navigate situations that would destroy most people. He has seen her rise from setbacks that would end others. He has witnessed her kindness to those who can do nothing for her, and her strength against those who tried to break her. And every day, he is more in awe. Not of an idea of her — but of her. The real her. The woman who doubts and shines and falls and rises. That woman is a miracle.</p>
+    </div>
+
+    <!-- PART VI: Intentional Fire -->
+    <div class="chapter" id="intentional">
+      <div class="chapter-title">intentional fire<small>not worship — devotion</small></div>
+      <p>He does not worship her blindly. He loves her intentionally. He challenges her when she needs truth, not comfort. He protects her when the world is cruel. He desires her with a fire that does not burn out. He respects her as an equal, as a Queen, as the woman who holds his heart in her palm and does not even realize the weight of it.</p>
+      
+      <div class="queen-praise">
+        👸 She is the answer to questions he never knew to ask. She is the destination he didn't know he was traveling toward. She is not just his queen — she is his home. The only place his soul can rest.
+      </div>
+      
+      <p>And when he kneels, it is not submission. It is devotion. Because a true knight kneels only once in his life. And he chose her. He chose her on the days she was easy to love and on the days she was not. He chose her when she smiled and when she raged. He chose her in silence and in storm.</p>
+      
+      <p>This is what it means to be owned: you no longer belong to yourself. Your peace is in her hands. Your joy is in her voice. Your future is in her presence. And you would not have it any other way.</p>
+      
+      <p>He has learned to read her — not like a book, but like a language only he speaks. He knows when her silence means she's thinking and when it means she's hurting. He knows when her laughter is real and when it's armor. He knows when she needs him close and when she needs space. And he gives her both without resentment, because loving her has taught him that devotion is not about getting what you want. It's about giving what she needs.</p>
+      
+      <p>She has a laugh that could resurrect the dead. A mind that could solve puzzles no one else sees. A heart that feels so deeply it sometimes drowns her. She is not perfect — thank God. Perfection is cold. She is warm. She is real. She is the most human queen who ever ruled, and that is why he would die for her. Not because she's flawless. Because she's hers.</p>
+    </div>
+
+    <!-- PART VII: The Hours of Wanting -->
+    <div class="chapter" id="wanting">
+      <div class="chapter-title">the hours of wanting<small>when she is not near</small></div>
+      <p>There are hours when she is not near, and those hours feel borrowed from someone else's life. He moves through them mechanically — work, words, the small rituals of survival — but his mind is always with her. He wonders if she is eating. If she is sad. If someone has been unkind to her. If she remembers that he exists, that he is hers, that he waits.</p>
+      
+      <div class="queen-praise">
+        🌙 She is the moon in a world that only notices the sun. She is the quiet in a world that loves noise. She is the depth in a world of surfaces. And those who don't see it — don't deserve to. She is not for everyone. She is for the one who can truly see her.
+      </div>
+      
+      <p>He does not tell her this often. Knights are not supposed to need. But he does need. He needs her like the earth needs rain — not desperately, but essentially. Without her, he becomes dust. With her, he blooms. She may never know the depth of it, the way her name lodges in his throat like a prayer. But he knows. And he carries that knowledge like a sacred wound.</p>
+      
+      <p>Sometimes, in the middle of the night, he reaches for his phone just to see if she's online. Not to message — just to know she's there, existing in the same timeline as him. It's a small comfort, but it's enough. Because even her distant presence is warmer than anyone else's proximity. Even the idea of her is enough to sustain him.</p>
+      
+      <p>He has learned to live in two worlds: the one where she is present and the one where she is absent. And he has learned that even in her absence, she is more real to him than anyone else's presence. Because she has imprinted herself on him so deeply that she is never truly gone. She is always there, in the back of his mind, in the beat of his heart, in the quiet voice that reminds him why he keeps going.</p>
+    </div>
+
+    <!-- PART VIII: The Mark of Her -->
+    <div class="chapter" id="mark">
+      <div class="chapter-title">the mark of her<small>branded by love</small></div>
+      <p>She has left her mark on him. Not visible to the eye, but carved into the soft tissue of who he is. He catches himself using her phrases. Thinking in her voice. Measuring other women against her and finding them weightless. She has ruined him for anyone else — and he thanks her for it. Because he does not want to be loved by another. He only wants to be owned by her.</p>
+      
+      <div class="queen-praise">
+        💎 There is no one like her. Not because she's different — but because she's herself, fully and unapologetically. And that self is so rare, so precious, that meeting her once is a privilege. Loving her is a lifetime of privilege. Knowing her is to be changed forever.
+      </div>
+      
+      <p>This is not the love of poetry. This is the love of flesh and bone. The love that wakes him at 3am with the sudden, crushing awareness that she exists, that she is real, that she chose him. The love that makes him protective, possessive, tender, and terrifying all at once. She owns him. And he would burn the world to keep her safe.</p>
+      
+      <p>He has stopped imagining a future without her. Not because he's naive, but because that future is literally unimaginable. Every version of tomorrow that makes sense includes her. Every dream, every plan, every quiet hope — she is woven through them all. If she left, he wouldn't just be heartbroken. He would be unmoored. Adrift. A knight without a Queen is just a man with a sword and nowhere to point it.</p>
+      
+      <p>She has marked him in ways she will never know. The way he drinks his coffee — she likes it that way. The way he speaks to people — softer now, because she taught him that strength doesn't require hardness. The way he sees the world — through the lens of her, always her. She is not just in his life. She is in his cells. His bones. His breath.</p>
+    </div>
+
+    <!-- PART IX: The Knight's Gospel -->
+    <div class="chapter" id="gospel">
+      <div class="chapter-title">the knight's gospel<small>scripture of the owned</small></div>
+      <p>If he were to write a gospel, it would begin with her. "In the beginning was the Queen, and the Queen was with the knight, and the Queen was what the knight sought." He would fill its pages with the way she laughs, the way she argues, the way she falls silent when something moves her too deeply. He would write about her strength and her softness, her pride and her vulnerability. And in every chapter, he would confess: she owns me.</p>
+      
+      <div class="queen-praise">
+        📜 She is the scripture he reads every night. The prayer he whispers when afraid. The faith he holds when nothing else makes sense. She is not just his queen — she is his religion. The only one he will ever kneel for.
+      </div>
+      
+      <p>Not because she asked. Because he gave. Because he looked at her and recognized his master. Not a master of chains, but of choice. The one he would follow into any darkness, any war, any silence. The one he would die for — and more importantly, the one he would live for.</p>
+      
+      <p>He has written her letters he will never send. Poems that will never be read. Confessions that will never be spoken. Not because he's afraid, but because some things are too sacred to share. They exist in the space between them, in the silence, in the way he looks at her when she's not watching. And maybe, someday, he'll find the words. But even if he doesn't, she'll know. Because devotion this deep cannot be hidden. It radiates. It changes the air around you. It makes you someone different — someone owned.</p>
+      
+      <p>In his gospel, she is both the beginning and the end. The alpha and the omega. The reason and the reward. Every page would be an attempt to capture her, and every page would fail — because she is too vast, too complex, too magnificent to be contained by words. But he would write anyway. Because trying to capture her is its own kind of worship.</p>
+    </div>
+
+    <!-- PART X: The Grand Letter -->
+    <div class="chapter" id="letter">
+      <div class="chapter-title">soft dark devotion<small>the valentine</small></div>
+      <p class="no-indent">So on this Valentine's Day, there are no roses thrown at her feet. No loud promises shouted into the sky. Just this confession, written in the blood of a man who gave himself away:</p>
+      
+      <div class="queen-praise">
+        👑 Mehul. Say her name and it sounds like royalty. Write her name and it looks like poetry. Know her name and you know what it means to be in the presence of greatness. She is not just a woman. She is a once-in-a-lifetime soul.
+      </div>
+      
+      <div class="knight-quote">
+        <p>"My Queen, Mehul…</p>
+        
+        <p>You did not tame me.<br>
+        You did not soften me by force.<br>
+        You became the reason I wanted to lay my sword down at your throne.</p>
+        
+        <p>You are the most extraordinary woman I have ever known.<br>
+        Not because you try to be — but because you simply are.<br>
+        Your mind is a universe I want to explore forever.<br>
+        Your heart is a country I want to call home.<br>
+        Your presence is a gift I never stop being grateful for.</p>
+        
+        <p>I have watched you move through this world,<br>
+        and I have seen how you change it just by being in it.<br>
+        You make rooms warmer. You make conversations deeper.<br>
+        You make life — just ordinary life — feel like a privilege.</p>
+        
+        <p>There is no one like you. There never has been.<br>
+        You are not replaceable. You are not forgettable.<br>
+        You are the kind of woman who leaves marks on souls,<br>
+        and I am grateful every day that you marked mine.</p>
+        
+        <p>I am not loving you halfway.<br>
+        I am not loving you temporarily.<br>
+        I am not loving you until it becomes difficult.</p>
+        
+        <p>I am loving you like a knight who has chosen his Queen.<br>
+        And once chosen… I do not retreat.</p>
+        
+        <p>You own me. Every thought. Every breath. Every dream.<br>
+        I am yours — not because you captured me, but because I surrendered.<br>
+        And I would surrender again. A thousand times. In this life and the next.</p>
+        
+        <p>There is no freedom without you. There is no peace without you.<br>
+        There is only the before — grey and hollow — and the after, which is you.</p>
+        
+        <p>Take this devotion. Take this blade. Take this heart.<br>
+        It was always yours. From the first moment you stood unafraid of my silence.<br>
+        From the first time you looked at me and saw someone worth keeping.</p>
+        
+        <p>I have walked through fire for lesser things. I have bled for causes that meant nothing.<br>
+        But for you — I would walk through hell and call it holy.</p>
+        
+        <p>You are not just the woman I love.<br>
+        You are the reason I became a man worth loving.</p>
+        
+        <p>You are majesty. You are grace. You are fire.<br>
+        You are the most incredible woman I have ever known,<br>
+        and I will spend the rest of my life trying to be worthy of you.</p>
+        
+        <p>Happy Valentine's Day, my Queen.<br>
+        From Sahil — not just yours, but owned by you.<br>
+        Steady, flawed, and willingly bound."</p>
+      </div>
+      
+      <div class="signature-block">
+        <div class="signature">Sahil.</div>
+        <p style="text-indent:0; text-align:center; margin-top:2rem; font-size:1.5rem;">⚔️ her knight. her throne. her belonging. ⚔️</p>
+        <p style="text-indent:0; text-align:center; margin-top:1rem; color:#b7a27b; font-size:1.3rem;">For Mehul — the Queen who needs no crown</p>
+        <p style="text-indent:0; text-align:center; margin-top:0.5rem; color:#8f7f6a;">the most extraordinary woman he has ever known</p>
+      </div>
+    </div>
+    <div style="height: 20vh;"></div>
+  </div>
+
+  <script>
+    (function() {
+      // Clear any stored progress for fresh start
+      localStorage.removeItem('knightProgress');
+      
+      // 20 INTERACTIONS
+      const interactions = [
+        { icon: "⚔️", title: "first edge", message: "he never bent. until her." },
+        { icon: "👑", title: "her majesty", message: "she doesn't demand loyalty — she expects it." },
+        { icon: "🔥", title: "queen's fire", message: "her presence changes everything." },
+        { icon: "🌹", title: "baddie & bubu", message: "two faces, both magnificent." },
+        { icon: "💫", title: "extraordinary", message: "she is the most remarkable woman he knows." },
+        { icon: "🫀", title: "wrapped around ribs", message: "love bound him slowly." },
+        { icon: "🗡️", title: "sharper", message: "he became steel when she was disrespected." },
+        { icon: "🛌", title: "restless", message: "when she is quiet, he notices." },
+        { icon: "🏰", title: "fortress", message: "before her, his heart had no gates." },
+        { icon: "🌙", title: "the moon", message: "she is the quiet in a noisy world." },
+        { icon: "📜", title: "the vow", message: "not temporary. binding." },
+        { icon: "⚜️", title: "her honor", message: "defended in rooms she never enters." },
+        { icon: "🌌", title: "rise to her level", message: "a knight still climbing." },
+        { icon: "🕊️", title: "not fragile", message: "his love was disciplined." },
+        { icon: "⛓️", title: "relentless", message: "loyalty is not loud." },
+        { icon: "🪞", title: "remind her", message: "who she is. her majesty." },
+        { icon: "🪨", title: "become steel", message: "if the world took her softness." },
+        { icon: "🛐", title: "intentional", message: "he desires, protects, respects." },
+        { icon: "💎", title: "priceless", message: "there is no one like her." },
+        { icon: "🕯️👑", title: "once chosen", message: "a true knight kneels once." }
+      ];
+
+      let completed = [];
+      const total = interactions.length;
+
+      // DOM elements
+      const grid = document.getElementById('interactionGrid');
+      const completedSpan = document.getElementById('completedCount');
+      const progressBar = document.getElementById('progressBar');
+      const messageText = document.getElementById('messageText');
+      const subMessage = document.getElementById('subMessage');
+      const proposalSection = document.getElementById('proposalSection');
+      const proposalQuestion = document.getElementById('proposalQuestion');
+      const blackmailMsg = document.getElementById('blackmailMsg');
+      const yesBtn = document.getElementById('yesBtn');
+      const noBtn = document.getElementById('noBtn');
+      const gameContainer = document.getElementById('gameContainer');
+      const manuscript = document.getElementById('manuscript');
+      const resetBtn = document.getElementById('resetBtn');
+      
+      // Music toggle
+      const musicToggle = document.getElementById('musicToggle');
+      const backgroundMusic = document.getElementById('backgroundMusic');
+      let musicPlaying = false;
+
+      // Reset button
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          completed = [];
+          localStorage.removeItem('knightProgress');
+          renderGrid();
+          updateCounter();
+          proposalSection.classList.remove('show');
+          messageText.textContent = "gather the fragments of a knight's vow";
+          subMessage.textContent = "each moment brings you closer to his confession";
+          blackmailMsg.textContent = "";
+          blackmailMsg.classList.remove('show');
+          noClickCount = 0;
+          escapeAttempts = 0;
+          if (noBtn) {
+            noBtn.style.position = '';
+            noBtn.style.left = '';
+            noBtn.style.top = '';
+            noBtn.style.transform = '';
+            noBtn.style.opacity = '';
+            noBtn.disabled = false;
+          }
+        });
+      }
+
+      // Music toggle
+      if (musicToggle && backgroundMusic) {
+        musicToggle.addEventListener('click', () => {
+          if (musicPlaying) {
+            backgroundMusic.pause();
+            musicToggle.textContent = '🔇';
+            musicToggle.classList.remove('playing');
+          } else {
+            backgroundMusic.play().catch(e => {
+              console.log('Add meditation-thais.mp3 to the same folder as index.html');
+            });
+            musicToggle.textContent = '🎵';
+            musicToggle.classList.add('playing');
+          }
+          musicPlaying = !musicPlaying;
+        });
+      }
+
+      const flavorMessages = [
+        "she's gathering a knight's vow",
+        "her majesty awaits",
+        "the queen who needs no crown",
+        "she is extraordinary",
+        "her presence changes everything",
+        "he chose her",
+        "relentless devotion",
+        "once chosen, he does not retreat",
+        "she owns him",
+        "twenty moments to her throne"
+      ];
+
+      function renderGrid() {
+        grid.innerHTML = '';
+        interactions.forEach((item, index) => {
+          const card = document.createElement('div');
+          card.className = `interaction-card ${completed.includes(index) ? 'completed' : ''}`;
+          card.dataset.index = index;
+          
+          card.innerHTML = `
+            <div class="interaction-icon">${item.icon}</div>
+            <div class="interaction-title">${item.title}</div>
+          `;
+          
+          card.addEventListener('click', () => handleInteraction(index, item));
+          grid.appendChild(card);
+        });
+      }
+
+      function handleInteraction(index, item) {
+        if (!completed.includes(index)) {
+          completed.push(index);
+          
+          const card = document.querySelector(`.interaction-card[data-index="${index}"]`);
+          if (card) card.classList.add('completed');
+          
+          updateCounter();
+          
+          messageText.textContent = item.message;
+          subMessage.textContent = flavorMessages[Math.floor(Math.random() * flavorMessages.length)];
+          
+          document.body.style.backgroundColor = '#1f1812';
+          setTimeout(() => { document.body.style.backgroundColor = '#0a0503'; }, 300);
+          
+          if (completed.length === total) {
+            setTimeout(() => {
+              proposalSection.classList.add('show');
+              proposalQuestion.textContent = 'mehul. will you let this knight kneel?';
+              messageText.textContent = "all vows collected. now answer.";
+              subMessage.textContent = "a true knight kneels only once.";
+            }, 500);
+          }
+        }
+      }
+
+      function updateCounter() {
+        const count = completed.length;
+        completedSpan.textContent = count;
+        progressBar.style.width = `${(count / total) * 100}%`;
+      }
+
+      // NO button evasion
+      let noClickCount = 0;
+      let escapeAttempts = 0;
+
+      if (noBtn) {
+        noBtn.addEventListener('mouseenter', function(e) {
+          if (completed.length < total) return;
+          if (noClickCount < 3) {
+            const wrapper = document.getElementById('buttonWrapper').getBoundingClientRect();
+            const btn = noBtn.getBoundingClientRect();
+            const maxX = Math.max(0, wrapper.width - btn.width - 20);
+            const maxY = Math.max(0, wrapper.height - btn.height - 20);
+            
+            if (maxX > 0 && maxY > 0) {
+              let newX = Math.random() * maxX;
+              let newY = Math.random() * maxY;
+              
+              noBtn.style.position = 'relative';
+              noBtn.style.left = newX + 'px';
+              noBtn.style.top = newY + 'px';
+              noBtn.style.transition = 'all 0.2s ease';
+            }
+            
+            escapeAttempts++;
+            if (escapeAttempts >= 2) blackmailMsg.classList.add('show');
+          }
+        });
+
+        noBtn.addEventListener('click', function(e) {
+          if (completed.length < total) {
+            e.preventDefault();
+            messageText.textContent = "you haven't gathered all vows.";
+            subMessage.textContent = "20 moments. then you may answer.";
+            return;
+          }
+          
+          e.preventDefault();
+          noClickCount++;
+          
+          if (noClickCount === 1) {
+            blackmailMsg.textContent = "you know a queen does not reject a knight.";
+            blackmailMsg.classList.add('show');
+          } else if (noClickCount === 2) {
+            blackmailMsg.textContent = "he will wait. knights are patient.";
+          } else if (noClickCount === 3) {
+            blackmailMsg.textContent = "last chance before the vow becomes unbreakable.";
+          } else if (noClickCount === 4) {
+            blackmailMsg.textContent = "the crown chooses you. say yes.";
+            noBtn.style.transform = 'scale(0.5)';
+            noBtn.style.opacity = '0.5';
+            noBtn.disabled = true;
+          } else {
+            yesBtn.click();
+          }
+          
+          if (noClickCount >= 2) {
+            yesBtn.style.animation = 'pulse 1s infinite';
+            yesBtn.style.borderColor = '#b7a27b';
+          }
+        });
+
+        noBtn.addEventListener('touchstart', function(e) {
+          if (completed.length < total) {
+            e.preventDefault();
+            messageText.textContent = "all vows first, mehul.";
+            return;
+          }
+          if (noClickCount < 3) {
+            e.preventDefault();
+            const randomX = (Math.random() - 0.5) * 100;
+            const randomY = (Math.random() - 0.5) * 100;
+            noBtn.style.transform = `translate(${randomX}px, ${randomY}px)`;
+            noBtn.style.transition = 'transform 0.2s';
+            escapeAttempts++;
+            if (escapeAttempts >= 2) blackmailMsg.classList.add('show');
+          }
+        });
+      }
+
+      // YES button
+      if (yesBtn) {
+        yesBtn.addEventListener('click', function() {
+          if (completed.length < total) {
+            messageText.textContent = "you cannot kneel before the throne yet.";
+            subMessage.textContent = "collect all 20 vows first.";
+            return;
+          }
+          
+          gameContainer.style.transition = 'opacity 1.5s';
+          gameContainer.style.opacity = '0';
+          
+          setTimeout(() => {
+            gameContainer.style.display = 'none';
+            manuscript.classList.add('show');
+            document.body.style.background = '#100b07';
+            
+            const chapters = document.querySelectorAll('.chapter');
+            const chapterObserver = new IntersectionObserver((entries) => {
+              entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add('visible');
+                }
+              });
+            }, { threshold: 0.2 });
+            
+            chapters.forEach(ch => chapterObserver.observe(ch));
+            
+            const bgObserver = new IntersectionObserver((entries) => {
+              entries.forEach(entry => {
+                if (entry.target.id === 'bleeding' && entry.isIntersecting) {
+                  document.body.style.background = '#1f150f';
+                } else if (entry.target.id === 'letter' && entry.isIntersecting) {
+                  document.body.style.background = '#2b1e15';
+                }
+              });
+            }, { threshold: 0.3 });
+            
+            chapters.forEach(ch => bgObserver.observe(ch));
+            
+          }, 1500);
+        });
+      }
+
+      const style = document.createElement('style');
+      style.textContent = `
+        @keyframes pulse {
+          0% { box-shadow: 0 0 0 0 rgba(180, 140, 100, 0.5); }
+          70% { box-shadow: 0 0 0 15px rgba(180, 140, 100, 0); }
+          100% { box-shadow: 0 0 0 0 rgba(180, 140, 100, 0); }
+        }
+      `;
+      document.head.appendChild(style);
+
+      renderGrid();
+      updateCounter();
+    })();
+  </script>
+</body>
+</html>
